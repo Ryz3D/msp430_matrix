@@ -1,0 +1,19 @@
+{
+    "configurations": [
+        {
+            "name": "MSP-430",
+            "includePath": [
+                "${default}",
+                "C:\\ti\\msp430-gcc\\include"
+            ],
+            "compilerPath": "C:\\ti\\msp430-gcc\\bin\\msp430-elf-g++",
+            "cStandard": "c11",
+            "cppStandard": "c++11",
+            "intelliSenseMode": "windows-gcc-x86",
+            "configurationProvider": "ms-vscode.cmake-tools",
+            "compileCommands": "${workspaceFolder}/build/compile_commands.json",
+            "defines": ["__MSP430G2553__"]
+        }
+    ],
+    "version": 4
+}

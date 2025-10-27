@@ -1,0 +1,3 @@
+C:/Users/mirco/Downloads/msp430_matrix/CMakeFiles/TemplateProj-v1.0.0.elf.dir
+C:/Users/mirco/Downloads/msp430_matrix/CMakeFiles/ALL_BUILD.dir
+C:/Users/mirco/Downloads/msp430_matrix/CMakeFiles/ZERO_CHECK.dir

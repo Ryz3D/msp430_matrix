@@ -1,0 +1,16 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Upload Target to MSP",
+            "type": "shell",
+            "command": "cmake --build \"${workspaceFolder}/build\" --config Debug --target all -j 8 && msp430-elf-objcopy -O ihex \"${workspaceFolder}/build/TemplateProj-v1.0.0.elf\" \"${workspaceFolder}/build/TemplateProj-v1.0.0.hex\" && MSP430Flasher.exe -w \"${workspaceFolder}/build/TemplateProj-v1.0.0.hex\" -v -g -z [VCC]",
+            "group": "none",
+            "presentation": {
+                "reveal": "silent",
+                "showReuseMessage": true,
+            },
+            "problemMatcher":[]
+        }
+    ]
+}

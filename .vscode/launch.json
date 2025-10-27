@@ -1,0 +1,23 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "C++ Remote Debug",
+            "type": "cppdbg",
+            "request": "launch",
+            "miDebuggerPath": "C:\\ti\\msp430-gcc\\bin\\msp430-elf-gdb.exe",
+            "miDebuggerServerAddress": "localhost:2000",
+            "program": "${workspaceFolder}/build/TemplateProj-v1.0.0.elf",
+            "debugServerPath": "C:\\ti\\msp430-gcc\\bin\\msp430-gdbproxy.exe",
+            "debugServerArgs": "tilib \"gdb\"",
+            "additionalSOLibSearchPath": "C:\\ti\\msp430-gcc\\bin",
+            "cwd": ".",
+            "linux": {
+                "MIMode": "gdb"
+            }
+        }
+    ]
+}
