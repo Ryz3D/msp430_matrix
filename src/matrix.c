@@ -3,6 +3,10 @@
 
 #include "font.h"
 
+const char string[] = "{3885565}";
+
+#define CHAR_WIDTH 7
+
 #define DELAY(count)                       \
     for (uint16_t i = 0; i < count; i++) { \
     }
@@ -11,13 +15,11 @@
 #define DELAY_STC() ; /* DELAY(1) */
 #define DELAY_COL() ; /* DELAY(10) */
 
-#define CHAR_WIDTH 7
+volatile uint8_t matrix_frame1[8] = {};
+volatile uint8_t matrix_frame2[8] = {};
 
-static uint8_t matrix_frame1[8] = {};
-static uint8_t matrix_frame2[8] = {};
-
-static uint8_t* matrix_frame_edit = matrix_frame1;
-static uint8_t* matrix_frame_show = matrix_frame2;
+volatile uint8_t* matrix_frame_edit = matrix_frame1;
+volatile uint8_t* matrix_frame_show = matrix_frame2;
 
 void matrix_init() {
     // P1.0 to P1.3 outputs
@@ -34,10 +36,30 @@ void matrix_init() {
     P2OUT = 0xFF;
 }
 
-static uint8_t matrix_col_bit = 0;
+volatile int16_t string_offset = -8;
 
-// could be timer-controlled
-void matrix_next_col() {
+void string_next() {
+    int16_t char_index = string_offset / CHAR_WIDTH;
+    if (char_index >= 0 && char_index < sizeof(string) - 1) {
+        matrix_draw_char(string[char_index], -(string_offset % CHAR_WIDTH));
+    }
+    if (char_index + 1 >= 0 && char_index + 1 < sizeof(string) - 1) {
+        matrix_draw_char(string[char_index + 1], CHAR_WIDTH - (string_offset % CHAR_WIDTH));
+    }
+    matrix_buffer_swap();
+    if (++string_offset > (int16_t)(sizeof(string) - 1) * CHAR_WIDTH) {
+        string_offset = -8;
+    }
+}
+
+volatile uint8_t matrix_col_bit = 0;
+volatile uint16_t matrix_counter = 0;
+
+__interrupt_vec(TIMER0_A0_VECTOR) void matrix_next_col() {
+    if (++matrix_counter > 200) {
+        string_next();
+        matrix_counter = 0;
+    }
     if ((matrix_col_bit <<= 1) == 0) {
         matrix_col_bit = 1;
     }
@@ -91,37 +113,18 @@ void matrix_draw_char(char c, int8_t offset) {
     }
 }
 
-const char string[] = "{3885565}";
-int16_t string_offset = -8;
-
-void string_next() {
-    int16_t char_index = string_offset / CHAR_WIDTH;
-    if (char_index >= 0 && char_index < sizeof(string) - 1) {
-        matrix_draw_char(string[char_index], -(string_offset % CHAR_WIDTH));
-    }
-    if (char_index + 1 >= 0 && char_index + 1 < sizeof(string) - 1) {
-        matrix_draw_char(string[char_index + 1], CHAR_WIDTH - (string_offset % CHAR_WIDTH));
-    }
-    matrix_buffer_swap();
-    if (++string_offset > (int16_t)(sizeof(string) - 1) * CHAR_WIDTH) {
-        string_offset = -8;
-    }
-}
-
 int main() {
     WDTCTL = WDTPW | WDTHOLD;
 
     matrix_init();
 
-    // TODO: "matrix_next_col()" and "string_next()" timer-based
+    TACTL |= (1 << 2);
+    TACCTL0 |= (1 << 4);
+    TACCR0 = 0x0100;
+    TACTL |= (1 << 9) | (1 << 4);
+    _EINT();
 
-    uint32_t i = 0;
     while (1) {
-        matrix_next_col();
-        if (++i == 100) {
-            string_next();
-            i = 0;
-        }
     }
 
     return 0;
